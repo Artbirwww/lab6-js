@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список пользователей</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF@15&family=Lobster&family=Stalinist+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Управление пользователями</h1>
+
+        <a href="/add-user.html" class="btn primary" style="text-decoration: none;">Добавить пользователя</a>
+
+        <div class="stats-bar">
+            Всего пользователей: <span id="userCount">0</span>
+        </div>
+        <br>
+        
+        <div id="message" class="message" style="display: none;"></div>
+
+        <div class="controls">
+            <input type="text" class="input" id="searchInput" placeholder="Введите часть email для поиска..."
+                autocomplete="off">
+            <button id="searchBtn" class="btn primary">Найти</button>
+            <button id="refreshBtn" class="btn secondary">Сбросить</button>
+        </div>
+
+        <div id="userList" class="user-list">
+            <div class="loading">Загрузка пользователей...</div>
+        </div>
+    </div>
+
+    <script src="load.js"></script>
+</body>
+
+</html>
