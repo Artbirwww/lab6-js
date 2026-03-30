@@ -7,7 +7,8 @@
     <title>Список пользователей</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF@15&family=Lobster&family=Stalinist+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF@15&family=Lobster&family=Stalinist+One&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -15,13 +16,16 @@
     <div class="container">
         <h1>Управление пользователями</h1>
 
-        <a href="/add-user.html" class="btn primary" style="text-decoration: none;">Добавить пользователя</a>
+        <div class="button-group">
+            <a href="/add-user.html" class="btn primary" style="text-decoration: none;">Добавить пользователя</a>
+            <a href="/register.html" class="btn secondary" style="text-decoration: none;">Регистрация</a>
+        </div>
 
         <div class="stats-bar">
             Всего пользователей: <span id="userCount">0</span>
         </div>
         <br>
-        
+
         <div id="message" class="message" style="display: none;"></div>
 
         <div class="controls">

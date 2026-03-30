@@ -14,12 +14,12 @@ async function loadUsers(query = '') {
     try {
         const response = await fetch(url);
         const data = await response.json();
-        
+
         if (!response.ok) {
             showMessage(data.error || 'Ошибка при загрузке данных', 'error');
             return;
         }
-        
+
         displayUsers(data.users || [], data.message);
     } catch (err) {
         console.error('Ошибка:', err);
@@ -39,7 +39,7 @@ function displayUsers(users, message = '') {
     users.forEach(user => {
         const fullName = `${user.name} ${user.second_name} ${user.patronymic || ''}`.trim();
         const balance = user.current_balance ? user.current_balance.toFixed(2) : '0.00';
-        
+
         html += `
             <div class="user-card">
                 <div class="full-name">${fullName}</div>
@@ -50,10 +50,10 @@ function displayUsers(users, message = '') {
             </div>
         `;
     });
-    
+
     userList.innerHTML = html;
     userCountSpan.textContent = users.length;
-    
+
     if (message) {
         showMessage(message, 'success');
     }
@@ -61,11 +61,11 @@ function displayUsers(users, message = '') {
 
 function showMessage(text, type = 'info') {
     if (!messageDiv) return;
-    
+
     messageDiv.textContent = text;
     messageDiv.className = `message ${type}`;
     messageDiv.style.display = 'block';
-    
+
     setTimeout(() => {
         messageDiv.style.display = 'none';
     }, 3000);
