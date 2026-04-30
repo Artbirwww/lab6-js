@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Регистрация</title>
+</head>
+<body>
+    <h2>Регистрация</h2>
+    <input type="text" id="name" placeholder="Имя">
+    <input type="text" id="second_name" placeholder="Фамилия">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Пароль">
+    <button onclick="register()">Зарегистрироваться</button>
+    <div id="message"></div>
+    <p><a href="/login">Вход</a></p>
+    <link rel="stylesheet" href="styles.css">
+
+    <script>
+        async function register() {
+            const data = {
+                name: document.getElementById('name').value,
+                second_name: document.getElementById('second_name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+            
+            const res = await fetch('/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await res.json();
+            const msg = document.getElementById('message');
+            
+            if (res.ok) {
+                msg.className = 'success';
+                msg.textContent = 'Регистрация успешна!';
+                setTimeout(() => { window.location.href = '/login'; }, 1000);
+            } else {
+                msg.className = 'error';
+                msg.textContent = result.message;
+            }
+        }
+    </script>
+</body>
+</html>

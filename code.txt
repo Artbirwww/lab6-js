@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Регистрация</title>
+</head>
+<body>
+    <h2>Регистрация</h2>
+    <input type="text" id="name" placeholder="Имя">
+    <input type="text" id="second_name" placeholder="Фамилия">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Пароль">
+    <button onclick="register()">Зарегистрироваться</button>
+    <div id="message"></div>
+    <p><a href="/login">Вход</a></p>
+
+    <script>
+        async function register() {
+            const data = {
+                name: document.getElementById('name').value,
+                second_name: document.getElementById('second_name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+            
+            const res = await fetch('/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await res.json();
+            const msg = document.getElementById('message');
+            
+            if (res.ok) {
+                msg.className = 'success';
+                msg.textContent = 'Регистрация успешна!';
+                setTimeout(() => { window.location.href = '/login'; }, 1000);
+            } else {
+                msg.className = 'error';
+                msg.textContent = result.message;
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавление пользователя</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF@15&family=Lobster&family=Stalinist+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+    <div class="container">
+        <div class="navigation">
+            <a href="/index.html" class="nav-link">← Список пользователей</a>
+        </div>
+
+        <div class="form-container">
+            <h1>Добавить нового пользователя</h1>
+
+            <form id="userForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="required">Фамилия</label>
+                        <input type="text" id="second_name" placeholder="Иванов" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Имя</label>
+                        <input type="text" id="name" placeholder="Иван" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Отчество</label>
+                    <input type="text" id="patronymic" placeholder="Иванович">
+                </div>
+
+                <div class="form-group">
+                    <label class="required">Email</label>
+                    <input type="email" id="email" placeholder="ivan.ivanov@example.com" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Дата рождения</label>
+                        <input type="date" id="birthday">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Начальный баланс</label>
+                        <input type="number" id="current_balance" step="0.01" min="0" value="0" placeholder="0.00">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Добавить пользователя</button>
+            </form>
+
+            <div id="message" class="message"></div>
+
+            <div id="result" style="margin-top: 20px; display: none;">
+                <h3>Добавленный пользователь:</h3>
+                <pre id="userData" style="background: #f7fafc; padding: 15px; border-radius: 8px;"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('userForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const userData = {
+                name: document.getElementById('name').value.trim(),
+                second_name: document.getElementById('second_name').value.trim(),
+                patronymic: document.getElementById('patronymic').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                birthday: document.getElementById('birthday').value || null,
+                current_balance: parseFloat(document.getElementById('current_balance').value) || 0
+            };
+
+            const messageDiv = document.getElementById('message');
+            const resultDiv = document.getElementById('result');
+            const userDataPre = document.getElementById('userData');
+
+            try {
+                const response = await fetch('/add-user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Ошибка при добавлении пользователя');
+                }
+
+                messageDiv.className = 'message success';
+                messageDiv.textContent = data.message + ' с ID: ' + data.user.id;
+
+                resultDiv.style.display = 'block';
+                userDataPre.textContent = JSON.stringify(data.user, null, 2);
+
+                document.getElementById('userForm').reset();
+                document.getElementById('current_balance').value = '0';
+
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Ошибка: ' + error.message;
+                resultDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Candy Sweets</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Candy Sweets 🍭</h1>
+        <div id="content"></div>
+        <button onclick="location.href='/'">Главная</button>
+        <button onclick="logout()">Выйти</button>
+        <br><br><br>
+        <div>
+            <img src="https://i.pinimg.com/736x/97/b4/4f/97b44f5364041e57e3d37a45ad9b9f20.jpg" alt="">
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        
+        if (!token || !user) {
+            window.location.href = '/login';
+        }
+        
+        const userData = JSON.parse(user);
+        document.getElementById('content').innerHTML = `
+            <h3>Добро пожаловать, ${userData.email}!</h3>
+            <p>Ваш ID: ${userData.id}</p>
+            <p>Токен: ${token.substring(0, 50)}...</p>
+        `;
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список пользователей</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF@15&family=Lobster&family=Stalinist+One&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="session" style="background: #e8f4f8; padding: 15px; margin: 20px; border-radius: 5px; display: none;">
+        <strong>Сессия:</strong> <span id="userName"></span> | 
+        <button onclick="logout()">Выйти</button>
+        <div id="tokenPreview" style="font-size: 11px; color: #666; margin-top: 10px; word-break: break-all;"></div>
+    </div>
+
+    <div id="noSession">
+        <strong>Вы не авторизованы</strong><br><br>
+        <button onclick="window.location.href='/login'">Перейти на страницу входа</button>
+    </div>
+
+    <div class="container">
+        <h1>Управление пользователями</h1>
+
+        <div class="button-group">
+            <a href="/add-user.html" class="btn primary" style="text-decoration: none;">Добавить пользователя</a>
+            <a href="/register" class="btn secondary" style="text-decoration: none;">Регистрация</a>
+        </div>
+
+        <div class="stats-bar">
+            Всего пользователей: <span id="userCount">0</span>
+        </div>
+        <br>
+
+        <div id="message" class="message" style="display: none;"></div>
+
+        <div class="controls">
+            <input type="text" class="input" id="searchInput" placeholder="Введите часть email для поиска..."
+                autocomplete="off">
+            <button id="searchBtn" class="btn primary">Найти</button>
+            <button id="refreshBtn" class="btn secondary">Сбросить</button>
+        </div>
+
+        <div id="userList" class="user-list">
+            <div class="loading">Загрузка пользователей...</div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        const sessionDiv = document.getElementById('session');
+        const noSessionDiv = document.getElementById('noSession');
+        
+        if (token && user) {
+            sessionDiv.style.display = 'block';
+            noSessionDiv.style.display = 'none';
+            
+            const userData = JSON.parse(user);
+            document.getElementById('userName').innerHTML = `${userData.name} ${userData.second_name || ''} (${userData.email})`;
+            document.getElementById('tokenPreview').innerHTML = `Токен: ${token.substring(0, 50)}...`;
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.reload();
+        }
+        
+        async function testApi() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Нет токена');
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/protected', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    alert('Доступ разрешен!\nПользователь: ' + data.user.email);
+                } else {
+                    alert(data.error);
+                    if (res.status === 401) {
+                        localStorage.clear();
+                        window.location.reload();
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка соединения');
+            }
+        }
+    </script>
+    
+    <script src="load.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Вход</title>
+</head>
+<body>
+    <h2>Вход</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Пароль">
+    <button onclick="login()">Войти</button>
+    <div id="message"></div>
+    <p><a href="/register">Регистрация</a></p>
+
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msg = document.getElementById('message');
+            
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            
+            const data = await res.json();
+            
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                msg.className = 'success';
+                msg.textContent = 'Успешно!';
+                window.location.href = '/candysweets';
+            } else {
+                msg.className = 'error';
+                msg.textContent = data.error;
+            }
+        }
+    </script>
+</body>
+</html>

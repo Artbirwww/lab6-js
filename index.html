@@ -13,12 +13,23 @@
 </head>
 
 <body>
+    <div id="session" style="background: #e8f4f8; padding: 15px; margin: 20px; border-radius: 5px; display: none;">
+        <strong>Сессия:</strong> <span id="userName"></span> | 
+        <button onclick="logout()">Выйти</button>
+        <div id="tokenPreview" style="font-size: 11px; color: #666; margin-top: 10px; word-break: break-all;"></div>
+    </div>
+
+    <div id="noSession">
+        <strong>Вы не авторизованы</strong><br><br>
+        <button onclick="window.location.href='/login'">Перейти на страницу входа</button>
+    </div>
+
     <div class="container">
         <h1>Управление пользователями</h1>
 
         <div class="button-group">
             <a href="/add-user.html" class="btn primary" style="text-decoration: none;">Добавить пользователя</a>
-            <a href="/register.html" class="btn secondary" style="text-decoration: none;">Регистрация</a>
+            <a href="/register" class="btn secondary" style="text-decoration: none;">Регистрация</a>
         </div>
 
         <div class="stats-bar">
@@ -40,7 +51,55 @@
         </div>
     </div>
 
+    <script>
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        const sessionDiv = document.getElementById('session');
+        const noSessionDiv = document.getElementById('noSession');
+        
+        if (token && user) {
+            sessionDiv.style.display = 'block';
+            noSessionDiv.style.display = 'none';
+            
+            const userData = JSON.parse(user);
+            document.getElementById('userName').innerHTML = `${userData.name} ${userData.second_name || ''} (${userData.email})`;
+            document.getElementById('tokenPreview').innerHTML = `Токен: ${token.substring(0, 50)}...`;
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.reload();
+        }
+        
+        async function testApi() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Нет токена');
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/protected', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    alert('Доступ разрешен!\nПользователь: ' + data.user.email);
+                } else {
+                    alert(data.error);
+                    if (res.status === 401) {
+                        localStorage.clear();
+                        window.location.reload();
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка соединения');
+            }
+        }
+    </script>
+    
     <script src="load.js"></script>
 </body>
-
 </html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Candy Sweets</title>
+    <link rel="stylesheet" href="styles.css">
+    
+</head>
+<body>
+    <div class="container">
+        <h1>Candy Sweets 🍭</h1>
+        <div id="content"></div>
+        <button onclick="location.href='/'">Главная</button>
+        <button onclick="logout()">Выйти</button>
+        <br><br><br>
+        <div>
+            <img src="https://i.pinimg.com/736x/97/b4/4f/97b44f5364041e57e3d37a45ad9b9f20.jpg" alt="">
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        
+        if (!token || !user) {
+            window.location.href = '/login';
+        }
+        
+        const userData = JSON.parse(user);
+        document.getElementById('content').innerHTML = `
+            <h3>Добро пожаловать, ${userData.email}!</h3>
+            <p>Ваш ID: ${userData.id}</p>
+            <p>Токен: ${token.substring(0, 50)}...</p>
+        `;
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>
